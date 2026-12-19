@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আয়-ব্যয়ের হিসাব | শক্তি ডেভলপমেন্ট ভার্চুয়াল</title>
+    <!-- Bengali Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --income: #16a34a;
+            --expense: #dc2626;
+            --bg-color: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Large Watermark Logo */
+        .bg-logo {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 16rem;
+            font-weight: 700;
+            color: rgba(37, 99, 235, 0.05);
+            z-index: -1;
+            pointer-events: none;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .bg-logo svg {
+            width: 320px;
+            height: 320px;
+            opacity: 0.06;
+            fill: var(--primary);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            margin-top: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.6rem;
+        }
+
+        /* Balance Section */
+        .balance-box {
+            text-align: center;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .balance-box h4 {
+            font-size: 1rem;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .balance-box h1 {
+            font-size: 2rem;
+            margin-top: 4px;
+        }
+
+        /* Income & Expense Summary */
+        .summary-container {
+            display: flex;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+        }
+
+        .summary-box {
+            flex: 1;
+            text-align: center;
+        }
+
+        .summary-box:first-child {
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .summary-box h4 {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .money {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .money.plus {
+            color: var(--income);
+        }
+
+        .money.minus {
+            color: var(--expense);
+        }
+
+        /* Form Section */
+        h3 {
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+            font-size: 1.15rem;
+        }
+
+        .form-control {
+            margin-bottom: 12px;
+        }
+
+        .form-control label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-control input,
+        .form-control select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-control input:focus,
+        .form-control select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* History List */
+        .list {
+            list-style-type: none;
+            margin-bottom: 10px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .list li {
+            background-color: #fff;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            margin: 8px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            position: relative;
+        }
+
+        .list li.plus {
+            border-right: 5px solid var(--income);
+        }
+
+        .list li.minus {
+            border-right: 5px solid var(--expense);
+        }
+
+        .item-details {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .delete-btn {
+            background-color: #ef4444;
+            color: #fff;
+            border: none;
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background-color: #b91c1c;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 10px 0;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        footer .org-name {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.05rem;
+        }
+
+        footer .designer {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        @media (max-width: 500px) {
+            .bg-logo svg {
+                width: 220px;
+                height: 220px;
+            }
+            .bg-logo {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Large Watermark Logo -->
+    <div class="bg-logo">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 2.18l8 4V13c0 4.52-3.13 8.69-8 9.81-4.87-1.12-8-5.29-8-9.81V8.18l8-4zM13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7z"/>
+        </svg>
+        <span style="font-size: 2.5rem; margin-top: -20px;">শক্তি</span>
+    </div>
+
+    <div class="container">
+        <h2>আয়-ব্যয়ের হিসাব</h2>
+
+        <!-- Current Balance -->
+        <div class="balance-box">
+            <h4>বর্তমান ব্যালেন্স</h4>
+            <h1 id="balance">৳ 0.00</h1>
+        </div>
+
+        <!-- Income & Expense -->
+        <div class="summary-container">
+            <div class="summary-box">
+                <h4>মোট আয়</h4>
+                <p id="money-plus" class="money plus">+৳ 0.00</p>
+            </div>
+            <div class="summary-box">
+                <h4>মোট ব্যয়</h4>
+                <p id="money-minus" class="money minus">-৳ 0.00</p>
+            </div>
+        </div>
+
+        <!-- Add Transaction Form -->
+        <h3>নতুন আয় বা ব্যয় যোগ করুন</h3>
+        <form id="form">
+            <div class="form-control">
+                <label for="type">ধরন নির্বাচন করুন</label>
+                <select id="type">
+                    <option value="income">আয় (+)</option>
+                    <option value="expense">ব্যয় (-)</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label for="text">বিবরণ</label>
+                <input type="text" id="text" placeholder="যেমন: বেতন, বাজার খরচ..." required>
+            </div>
+            <div class="form-control">
+                <label for="amount">টাকার পরিমাণ (৳)</label>
+                <input type="number" id="amount" placeholder="পরিমাণ লিখুন..." step="any" min="0.01" required>
+            </div>
+            <button type="submit" class="btn">হিসাব যোগ করুন</button>
+        </form>
+
+        <!-- Transaction History -->
+        <h3 style="margin-top: 24px;">লেনদেনের তালিকা</h3>
+        <ul id="list" class="list"></ul>
+        <p id="empty-msg" class="empty-msg">এখনো কোনো হিসাব যোগ করা হয়নি।</p>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="org-name">শক্তি ডেভলপমেন্ট ভার্চুয়াল</div>
+        <div class="designer">ডিজাইন বাই নাসিম</div>
+    </footer>
+
+    <script>
+        const balance = document.getElementById('balance');
+        const money_plus = document.getElementById('money-plus');
+        const money_minus = document.getElementById('money-minus');
+        const list = document.getElementById('list');
+        const form = document.getElementById('form');
+        const type = document.getElementById('type');
+        const text = document.getElementById('text');
+        const amount = document.getElementById('amount');
+        const emptyMsg = document.getElementById('empty-msg');
+
+        // Load transactions from localStorage
+        const localStorageTransactions = JSON.parse(localStorage.getItem('transactions'));
+        let transactions = localStorage.getItem('transactions') !== null ? localStorageTransactions : [];
+
+        // Add transaction
+        function addTransaction(e) {
+            e.preventDefault();
+
+            const rawAmount = parseFloat(amount.value);
+            if (text.value.trim() === '' || isNaN(rawAmount) || rawAmount <= 0) {
+                alert('অনুগ্রহ করে সঠিক বিবরণ এবং টাকার পরিমাণ লিখুন।');
+                return;
+            }
+
+            const finalAmount = type.value === 'expense' ? -Math.abs(rawAmount) : Math.abs(rawAmount);
+
+            const transaction = {
+                id: generateID(),
+                text: text.value.trim(),
+                amount: finalAmount
+            };
+
+            transactions.push(transaction);
+            addTransactionDOM(transaction);
+            updateValues();
+            updateLocalStorage();
+
+            text.value = '';
+            amount.value = '';
+        }
+
+        // Generate random ID
+        function generateID() {
+            return Math.floor(Math.random() * 100000000);
+        }
+
+        // Add transaction to DOM list
+        function addTransactionDOM(transaction) {
+            const sign = transaction.amount < 0 ? '-' : '+';
+            const item = document.createElement('li');
+
+            item.classList.add(transaction.amount < 0 ? 'minus' : 'plus');
+
+            item.innerHTML = `
+                <span>${transaction.text}</span>
+                <div class="item-details">
+                    <strong>${sign}৳ ${Math.abs(transaction.amount).toFixed(2)}</strong>
+                    <button class="delete-btn" onclick="removeTransaction(${transaction.id})">Delete</button>
+                </div>
+            `;
+
+            list.appendChild(item);
+        }
+
+        // Update balance, income, and expense
+        function updateValues() {
+            const amounts = transactions.map(transaction => transaction.amount);
+
+            const total = amounts.reduce((acc, item) => (acc += item), 0).toFixed(2);
+            const income = amounts
+                .filter(item => item > 0)
+                .reduce((acc, item) => (acc += item), 0)
+                .toFixed(2);
+            const expense = (
+                amounts.filter(item => item < 0).reduce((acc, item) => (acc += item), 0) * -1
+            ).toFixed(2);
+
+            balance.innerText = `৳ ${total}`;
+            money_plus.innerText = `+৳ ${income}`;
+            money_minus.innerText = `-৳ ${expense}`;
+
+            emptyMsg.style.display = transactions.length === 0 ? 'block' : 'none';
+        }
+
+        // Remove transaction by ID
+        function removeTransaction(id) {
+            transactions = transactions.filter(transaction => transaction.id !== id);
+            updateLocalStorage();
+            init();
+        }
+
+        // Save to localStorage
+        function updateLocalStorage() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // Initialize app
+        function init() {
+            list.innerHTML = '';
+            transactions.forEach(addTransactionDOM);
+            updateValues();
+        }
+
+        init();
+        form.addEventListener('submit', addTransaction);
+    </script>
+</body>
+</html>
